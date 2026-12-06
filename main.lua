@@ -28,15 +28,15 @@ local Window = Rayfield:CreateWindow({
 local Tab = Window:CreateTab("Controles", 4483362458)
 local Settings = Window:CreateTab("Personalização", 4483362458)
 
--- VOID PC | ADMIN SYSTEM
--- Owner: Zugs_Blox
-
+-- VOID PC | UPDATE SYSTEM
 local OWNER = "Zugs_Blox"
+local CURRENT_VERSION = "1.1.0"
 
 local VERSION_URL =
 "https://raw.githubusercontent.com/vo1047809-stack/VOID-PC/main/version.txt"
 
-local CURRENT_VERSION = "1.0.0"
+local LOADER_URL =
+"https://raw.githubusercontent.com/vo1047809-stack/VOID-PC/main/loader.lua"
 
 local function GetLatestVersion()
     local success, result = pcall(function()
@@ -47,42 +47,147 @@ local function GetLatestVersion()
         return result:gsub("%s+", "")
     end
 
-    return "Indisponível"
+    return nil
 end
 
-if Player.Name == OWNER then
+local UpdateTab = Window:CreateTab(
+    "Atualizações",
+    4483362458
+)
 
+UpdateTab:CreateSection("VOID PC Updates")
+
+UpdateTab:CreateParagraph({
+    Title = "Versão instalada",
+    Content = CURRENT_VERSION
+})
+
+UpdateTab:CreateButton({
+    Name = "Verificar atualização",
+    Callback = function()
+        local latest = GetLatestVersion()
+
+        if not latest then
+            Rayfield:Notify({
+                Title = "VOID PC",
+                Content = "Não foi possível verificar.",
+                Duration = 5
+            })
+            return
+        end
+
+        if latest ~= CURRENT_VERSION then
+            Rayfield:Notify({
+                Title = "Atualização disponível!",
+                Content = "Nova versão: " .. latest ..
+                    ". Execute novamente o loader.",
+                Duration = 8
+            })
+        else
+            Rayfield:Notify({
+                Title = "VOID PC",
+                Content = "Você já está atualizado!",
+                Duration = 5
+            })
+        end
+    end
+})
+
+UpdateTab:CreateButton({
+    Name = "Copiar Loadstring",
+    Callback = function()
+        local code =
+        'loadstring(game:HttpGet("' ..
+        LOADER_URL ..
+        '"))()'
+
+        if setclipboard then
+            setclipboard(code)
+
+            Rayfield:Notify({
+                Title = "VOID PC",
+                Content = "Loadstring copiado!",
+                Duration = 5
+            })
+        else
+            Rayfield:Notify({
+                Title = "VOID PC",
+                Content = "Seu executor não suporta copiar texto.",
+                Duration = 5
+            })
+        end
+    end
+})
+
+if Player.Name == OWNER then
     local AdminTab = Window:CreateTab(
         "Administração",
         4483362458
     )
 
-    AdminTab:CreateSection("Painel do proprietário")
+    AdminTab:CreateSection("Proprietário")
 
     AdminTab:CreateParagraph({
         Title = "Bem-vindo, Zugs_Blox!",
-        Content = "Você está no painel exclusivo do proprietário do VOID PC."
+        Content = "Painel administrativo do VOID PC."
     })
 
     AdminTab:CreateButton({
-        Name = "Verificar atualização",
+        Name = "Verificar versão publicada",
         Callback = function()
             local latest = GetLatestVersion()
 
             Rayfield:Notify({
-                Title = "VOID PC | Atualizações",
-                Content = "Versão publicada: " .. latest,
+                Title = "VOID PC ADM",
+                Content = "Versão: " ..
+                    tostring(latest or "Indisponível"),
                 Duration = 6
             })
         end
     })
 
-    AdminTab:CreateParagraph({
-        Title = "Como publicar",
-        Content = "Edite main.lua no GitHub. Atualize version.txt e publique os dois arquivos. Os usuários precisam executar novamente o loader."
+    AdminTab:CreateButton({
+        Name = "Copiar Loadstring",
+        Callback = function()
+            local code =
+            'loadstring(game:HttpGet("' ..
+            LOADER_URL ..
+            '"))()'
+
+            if setclipboard then
+                setclipboard(code)
+            end
+        end
     })
 
+    AdminTab:CreateSection("Estatísticas locais")
+
+    local ExecutionCount = 1
+
+    AdminTab:CreateParagraph({
+        Title = "Execuções nesta sessão",
+        Content = tostring(ExecutionCount)
+    })
 end
+
+-- VOID PC | AUTO UPDATE CHECK
+
+task.spawn(function()
+    while task.wait(60) do
+        local latest = GetLatestVersion()
+
+        if latest and latest ~= CURRENT_VERSION then
+            Rayfield:Notify({
+                Title = "VOID PC | NOVA ATUALIZAÇÃO",
+                Content = "Versão " .. latest ..
+                    " disponível! Abra a aba Atualizações.",
+                Duration = 10
+            })
+
+            break
+        end
+    end
+end)
 
 -- CONFIGURAÇÕES
 local Enabled = true
