@@ -28,6 +28,62 @@ local Window = Rayfield:CreateWindow({
 local Tab = Window:CreateTab("Controles", 4483362458)
 local Settings = Window:CreateTab("Personalização", 4483362458)
 
+-- VOID PC | ADMIN SYSTEM
+-- Owner: Zugs_Blox
+
+local OWNER = "Zugs_Blox"
+
+local VERSION_URL =
+"https://raw.githubusercontent.com/vo1047809-stack/VOID-PC/main/version.txt"
+
+local CURRENT_VERSION = "1.0.0"
+
+local function GetLatestVersion()
+    local success, result = pcall(function()
+        return game:HttpGet(VERSION_URL)
+    end)
+
+    if success and result then
+        return result:gsub("%s+", "")
+    end
+
+    return "Indisponível"
+end
+
+if Player.Name == OWNER then
+
+    local AdminTab = Window:CreateTab(
+        "Administração",
+        4483362458
+    )
+
+    AdminTab:CreateSection("Painel do proprietário")
+
+    AdminTab:CreateParagraph({
+        Title = "Bem-vindo, Zugs_Blox!",
+        Content = "Você está no painel exclusivo do proprietário do VOID PC."
+    })
+
+    AdminTab:CreateButton({
+        Name = "Verificar atualização",
+        Callback = function()
+            local latest = GetLatestVersion()
+
+            Rayfield:Notify({
+                Title = "VOID PC | Atualizações",
+                Content = "Versão publicada: " .. latest,
+                Duration = 6
+            })
+        end
+    })
+
+    AdminTab:CreateParagraph({
+        Title = "Como publicar",
+        Content = "Edite main.lua no GitHub. Atualize version.txt e publique os dois arquivos. Os usuários precisam executar novamente o loader."
+    })
+
+end
+
 -- CONFIGURAÇÕES
 local Enabled = true
 local Locked = false
